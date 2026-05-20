@@ -1,8 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import 'books-ui/styles';
-
 import App from './app.tsx'
 
 import './index.css'
