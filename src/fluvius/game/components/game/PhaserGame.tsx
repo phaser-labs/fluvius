@@ -1,7 +1,8 @@
-import { useEffect, useImperativeHandle, useRef, forwardRef } from "react";
-import type { Board, Piece } from "../../game/puzzle-engine";
-import type { GameTheme } from "../../game/themes";
-import type { PuzzleScene as PuzzleSceneType } from "../../game/PuzzleScene";
+import { forwardRef,useEffect, useImperativeHandle, useRef } from "react";
+
+import type { Board, Piece } from "../../puzzle-engine";
+import type { PuzzleScene as PuzzleSceneType } from "../../PuzzleScene";
+import type { GameTheme } from "../../themes";
 
 export interface PhaserGameHandle {
   setBoard: (board: Board) => void;
@@ -35,7 +36,7 @@ export const PhaserGame = forwardRef<PhaserGameHandle, Props>(function PhaserGam
 
     (async () => {
       const Phaser = (await import("phaser")).default;
-      const { PuzzleScene } = await import("../../game/PuzzleScene");
+      const { PuzzleScene } = await import("../../PuzzleScene");
       if (cancelled || !containerRef.current) return;
 
       const scene = new PuzzleScene();
@@ -45,10 +46,13 @@ export const PhaserGame = forwardRef<PhaserGameHandle, Props>(function PhaserGam
         type: Phaser.AUTO,
         parent: containerRef.current,
         backgroundColor: theme.palette.bg,
+        dom: {
+          createContainer: true
+        },
         scale: {
           mode: Phaser.Scale.RESIZE,
-          width: "100%",
-          height: "100%",
+          width: "80%",
+          height: "75%",
         },
         scene,
         input: { keyboard: false },

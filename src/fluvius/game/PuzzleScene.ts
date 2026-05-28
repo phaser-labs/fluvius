@@ -3,12 +3,13 @@ import Phaser from "phaser";
 import {
   type Board,
   computeConnected,
-  getMask,
   isSolved,
   type Piece,
   rotatePiece,
 } from "./puzzle-engine";
 import type { GameTheme } from "./themes";
+
+import "../fluvius.css";
 
 export interface PuzzleSceneCallbacks {
   onSelect: (row: number, col: number, piece: Piece) => void;
@@ -21,14 +22,27 @@ export class PuzzleScene extends Phaser.Scene {
   private theme!: GameTheme;
   private cb!: PuzzleSceneCallbacks;
   private graphics!: Phaser.GameObjects.Graphics;
+  private bgTile!: Phaser.GameObjects.TileSprite;
+  private cellSprites: Phaser.GameObjects.Sprite[][] = [];
   private selected = { row: 0, col: 0 };
   private cellSize = 64;
   private offsetX = 0;
   private offsetY = 0;
   private hasSolved = false;
+  private winEffects: Phaser.GameObjects.GameObject[] = [];
 
   constructor() {
     super({ key: "PuzzleScene" });
+  }
+
+  preload() {
+    this.load.image("bg-1", "assets/game-fluvius/bg-1.webp");
+    this.load.image("tub-init", "assets/game-fluvius/tub-init.png");
+    
+    this.load.spritesheet("tub-rect", "assets/game-fluvius/tub-rect.png", { frameWidth: 128, frameHeight: 128 });
+    this.load.spritesheet("tub-l", "assets/game-fluvius/tub-l.png", { frameWidth: 128, frameHeight: 128 });
+    this.load.spritesheet("tub-t", "assets/game-fluvius/tub-t.png", { frameWidth: 128, frameHeight: 128 });
+    this.load.spritesheet("tub-finish", "assets/game-fluvius/tub-finish.png", { frameWidth: 128, frameHeight: 128 });
   }
 
   init(data: { board: Board; theme: GameTheme; callbacks: PuzzleSceneCallbacks }) {
@@ -40,8 +54,17 @@ export class PuzzleScene extends Phaser.Scene {
   }
 
   create() {
+    this.anims.create({
+      key: "finish-fill",
+      frames: this.anims.generateFrameNumbers("tub-finish", { start: 0, end: 4 }),
+      frameRate: 15, // velocidad de la animación 15 es 
+      repeat: 0, 
+    });
+
     this.cameras.main.setBackgroundColor(this.theme.palette.bg);
     this.graphics = this.add.graphics();
+    this.graphics.setDepth(10); // Aseguramos que la selección se dibuje siempre encima de todo
+    
     this.computeLayout();
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.handlePointer(p));
     this.scale.on("resize", () => {
@@ -55,6 +78,8 @@ export class PuzzleScene extends Phaser.Scene {
   setBoard(board: Board) {
     this.board = board;
     this.hasSolved = false;
+    this.winEffects.forEach(effect => effect.destroy());
+    this.winEffects = [];
     this.selected = { row: board.source.row, col: board.source.col };
     this.computeLayout();
     this.redraw();
@@ -99,6 +124,30 @@ export class PuzzleScene extends Phaser.Scene {
     const boardH = this.cellSize * this.board.rows;
     this.offsetX = Math.floor((w - boardW) / 2);
     this.offsetY = Math.floor((h - boardH) / 2);
+
+    // Recrear sprites del tablero si es necesario
+    this.cellSprites.forEach(row => row.forEach(spr => spr.destroy()));
+    this.cellSprites = [];
+
+    if (!this.bgTile) {
+      this.bgTile = this.add.tileSprite(0, 0, w, h, "bg-1");
+      this.bgTile.setOrigin(0, 0);
+      this.bgTile.setDepth(0);
+    } else {
+      this.bgTile.setSize(w, h);
+      this.bgTile.setPosition(0, 0);
+    }
+
+    for (let r = 0; r < this.board.rows; r++) {
+      const rowSpr: Phaser.GameObjects.Sprite[] = [];
+      for (let c = 0; c < this.board.cols; c++) {
+        const spr = this.add.sprite(0, 0, "tub-rect");
+        spr.setOrigin(0.5, 0.5);
+        spr.setDepth(1);
+        rowSpr.push(spr);
+      }
+      this.cellSprites.push(rowSpr);
+    }
   }
 
   private handlePointer(p: Phaser.Input.Pointer) {
@@ -117,63 +166,109 @@ export class PuzzleScene extends Phaser.Scene {
   private checkSolved() {
     if (!this.hasSolved && isSolved(this.board)) {
       this.hasSolved = true;
+      this.showWinEffect();
       this.cb.onSolved();
     }
+  }
+
+  private showWinEffect() {
+    const w = this.scale.width;
+    const h = this.scale.height;
+
+    const htmlString = `
+      <div class="finish-container">
+        ¡Completado!
+      </div>
+    `;
+
+    const text = this.add.dom(w / 2, h / 2).createFromHTML(htmlString).setOrigin(0.5).setDepth(20).setAlpha(0);
+
+    this.winEffects.push(text);
+
+    this.tweens.add({
+      targets: text,
+      alpha: 1,
+      y: h / 2 - 50,
+      duration: 1000,
+      ease: "Power2"
+    });
+
+    const colors = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0xff00ff, 0x00ffff];
+    
+    colors.forEach(color => {
+      const emitter = this.add.particles(0, 0, "tub-rect", {
+        x: w / 2,
+        y: h / 2,
+        speed: { min: 200, max: 600 },
+        angle: { min: 0, max: 360 },
+        scale: { start: 0.1, end: 0 },
+        blendMode: 'ADD',
+        tint: color,
+        lifespan: 2000,
+        gravityY: 800
+      });
+      emitter.setDepth(15);
+      emitter.explode(40);
+      this.winEffects.push(emitter);
+    });
   }
 
   private redraw() {
     this.graphics.clear();
     const connected = computeConnected(this.board);
     const cs = this.cellSize;
+    const isWin = isSolved(this.board);
 
     for (let r = 0; r < this.board.rows; r++) {
       for (let c = 0; c < this.board.cols; c++) {
         const x = this.offsetX + c * cs;
         const y = this.offsetY + r * cs;
-        // fondo de la celda
-        this.graphics.fillStyle(this.theme.palette.grid, 1);
-        this.graphics.fillRoundedRect(x + 2, y + 2, cs - 4, cs - 4, 6);
+        const cx = x + cs / 2;
+        const cy = y + cs / 2;
 
-        // resaltado de selección
+        const piece = this.board.cells[r][c];
+        const isConn = connected[r][c];
+        const spr = this.cellSprites[r][c];
+
+        spr.setPosition(cx, cy);
+        spr.setDisplaySize(cs, cs);
+
+        // Resaltado de selección encima de todo
         if (this.selected.row === r && this.selected.col === c) {
-          this.graphics.lineStyle(3, this.theme.palette.accent, 1);
+          this.graphics.lineStyle(4, this.theme.palette.accent, 1);
           this.graphics.strokeRoundedRect(x + 2, y + 2, cs - 4, cs - 4, 6);
         }
 
-        this.drawPiece(x, y, cs, this.board.cells[r][c], connected[r][c]);
+        // Actualizar textura y estado del sprite
+        if (piece.isSource) {
+          spr.setVisible(true);
+          spr.setTexture("tub-init");
+          spr.setAngle(piece.rotation * 90);
+        } else if (piece.isGoal) {
+          spr.setVisible(true);
+          spr.setTexture("tub-finish");
+          spr.setAngle(piece.rotation * 90);
+          if (isConn && isWin && spr.anims.currentAnim?.key !== "finish-fill") {
+            spr.play("finish-fill");
+          } else if (!isConn) {
+            spr.stop();
+            spr.setFrame(0);
+          }
+        } else if (piece.kind === "empty") {
+          spr.setVisible(false);
+        } else {
+          spr.setVisible(true);
+          let key = "tub-rect";
+          switch (piece.kind) {
+            case "curve": key = "tub-l"; break;
+            case "tee": key = "tub-t"; break;
+            case "endpoint": key = "tub-rect"; break;
+          }
+          spr.setTexture(key);
+          spr.setFrame(isConn ? 1 : 0);
+          spr.setAngle(piece.rotation * 90);
+        }
       }
-    }
-  }
-
-  private drawPiece(x: number, y: number, cs: number, piece: Piece, isConnected: boolean) {
-    const cx = x + cs / 2;
-    const cy = y + cs / 2;
-    const mask = getMask(piece);
-    const color = isConnected ? this.theme.palette.pipeActive : this.theme.palette.pipe;
-    const thickness = Math.max(6, Math.floor(cs * 0.18));
-
-    this.graphics.lineStyle(thickness, color, 1);
-    this.graphics.fillStyle(color, 1);
-
-    // Conectores: N(8), E(4), S(2), W(1)
-    if (mask & 0b1000) this.graphics.lineBetween(cx, cy, cx, y + 4);
-    if (mask & 0b0100) this.graphics.lineBetween(cx, cy, x + cs - 4, cy);
-    if (mask & 0b0010) this.graphics.lineBetween(cx, cy, cx, y + cs - 4);
-    if (mask & 0b0001) this.graphics.lineBetween(cx, cy, x + 4, cy);
-
-    // Centro / Nodo
-    if (mask !== 0) {
-      this.graphics.fillCircle(cx, cy, thickness * 0.7);
-    }
-
-    // Marcadores de origen / destino
-    if (piece.isSource) {
-      this.graphics.fillStyle(this.theme.palette.source, 1);
-      this.graphics.fillCircle(cx, cy, cs * 0.22);
-    }
-    if (piece.isGoal) {
-      this.graphics.fillStyle(this.theme.palette.goal, 1);
-      this.graphics.fillCircle(cx, cy, cs * 0.22);
     }
   }
 }

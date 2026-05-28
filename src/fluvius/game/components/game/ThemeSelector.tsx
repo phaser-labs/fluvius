@@ -1,5 +1,5 @@
-import { THEME_LIST, type ThemeId } from "../../game/themes";
-import { cn } from "../../lib/utils";
+import { THEME_LIST, type ThemeId } from "../../themes";
+import { cn } from "../../../lib/utils";
 
 interface Props {
   value: ThemeId;

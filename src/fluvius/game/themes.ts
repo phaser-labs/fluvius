@@ -23,9 +23,9 @@ export const THEMES: Record<ThemeId, GameTheme> = {
     id: "aqueduct",
     name: "Acueducto romano",
     mission:
-      "Conecta la fuente con el aljibe rotando los tramos de acueducto hasta que el agua fluya sin fugas.",
+      "Conecta la fuente con el potenciador, girando los tramos de acueducto para llevar el agua a su destino.",
     sourceLabel: "Fuente",
-    goalLabel: "Aljibe",
+    goalLabel: "Depósito",
     pieceNoun: "tramo de acueducto",
     palette: {
       bg: 0x1a2332,

@@ -22,14 +22,14 @@ export function rotateMask(mask: number, r: number): number {
 
 const BASE_MASK: Record<PieceKind, number> = {
   empty: 0b0000,
-  // recto: N+S
-  straight: 0b1010,
-  // curva: N+E
-  curve: 0b1100,
-  // triple: N+E+S
-  tee: 0b1110,
-  // extremo: solo N
-  endpoint: 0b1000,
+  // recto: E+W (ajustado para alinear con el sprite horizontal de 0 grados)
+  straight: 0b0101,
+  // curva: S+W (ajustado para alinear con el sprite 'L' de 0 grados)
+  curve: 0b0011,
+  // triple: E+S+W (ajustado para alinear con el sprite 'T' de 0 grados)
+  tee: 0b0111,
+  // extremo: solo S (ajustado a las bocas de init/finish apuntando hacia abajo a 0 grados)
+  endpoint: 0b0010,
 };
 
 export interface Piece {
@@ -177,11 +177,10 @@ export function generateBoard(rows: number, cols: number, seed: number): Board {
     }
   }
 
-  // Mezclar las rotaciones de las piezas de la ruta (pero nunca origen/destino — mantenerlas visibles).
+  // Mezclar las rotaciones de todas las piezas, permitiendo rotar también el origen y destino
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const p = cells[r][c];
-      if (p.isSource || p.isGoal) continue;
       p.rotation = Math.floor(rand() * 4);
     }
   }
@@ -232,8 +231,6 @@ export function isSolved(board: Board): boolean {
 }
 
 export function rotatePiece(board: Board, row: number, col: number): Board {
-  const piece = board.cells[row][col];
-  if (piece.isSource || piece.isGoal) return board;
   const newCells = board.cells.map((rowArr, r) =>
     rowArr.map((p, c) =>
       r === row && c === col ? { ...p, rotation: (p.rotation + 1) % 4 } : p,

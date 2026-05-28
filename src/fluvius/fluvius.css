@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-border: hsl(var(--border));
@@ -65,4 +65,19 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.finish-container {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 48px;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow:
+    0 0 10px rgba(0, 0, 0, 0.8),
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    2px 2px 0 #000;
+  text-align: center;
+  white-space: nowrap;
 }
