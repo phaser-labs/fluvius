@@ -3,7 +3,6 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Rota
 
 import { MissionModal } from "./game/components/game/MissionModal";
 import { PhaserGame, type PhaserGameHandle } from "./game/components/game/PhaserGame";
-import { Button } from "./game/components/ui/button";
 import { describePiece, generateBoard, type Piece } from "./game/puzzle-engine";
 import { type ThemeId,THEMES } from "./game/themes";
 
@@ -121,7 +120,7 @@ export default function FluviusGame() {
 
       <main className={styles.mainLayout}>
         <div 
-          className={`${styles.contentContainer} border-4 border-black !rounded-none relative overflow-hidden`}
+          className={`${styles.contentContainer} arcade-scrollbar border-4 border-black !rounded-none relative`}
           style={{
             backgroundColor: toHex(theme.palette.bg),
             backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px)`,
@@ -129,10 +128,10 @@ export default function FluviusGame() {
             boxShadow: `inset 0 0 0 2px rgba(255,255,255,0.1), 0 10px 15px -3px rgba(0,0,0,0.5)`,
           }}
         >
-          <div className="absolute top-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
-          <div className="absolute top-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
-          <div className="absolute bottom-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
-          <div className="absolute bottom-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
+          <div className="absolute top-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-[60] pointer-events-none sticky-screws"></div>
+          <div className="absolute top-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-[60] pointer-events-none sticky-screws"></div>
+          <div className="absolute bottom-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-[60] pointer-events-none sticky-screws"></div>
+          <div className="absolute bottom-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-[60] pointer-events-none sticky-screws"></div>
 
           <aside className={styles.aside} style={{ zIndex: 1 }}>
             <div 

@@ -19,12 +19,10 @@ export function MissionModal({ open, theme, themeId, onThemeChange, difficulty, 
   return (
     <Dialog open={open}>
       <DialogContent
-        className="max-w-3xl max-h-[80vh] p-0 border-4 border-black overflow-hidden"
+        className="max-w-3xl max-h-[90vh] p-0 border-4 border-black overflow-hidden flex flex-col gap-0"
         onEscapeKeyDown={(e) => e.preventDefault()}
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
-        aria-labelledby="mission-title"
-        aria-describedby="mission-desc"
         style={{ 
           backgroundColor: toHex(theme.palette.bg),
           backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px)`,
@@ -32,13 +30,13 @@ export function MissionModal({ open, theme, themeId, onThemeChange, difficulty, 
           boxShadow: `inset 0 0 0 2px rgba(255,255,255,0.1), 0 20px 25px -5px rgba(0,0,0,0.5)`,
         }}
       >
-        <div className="relative p-8">
-          <div className="absolute top-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm"></div>
-          <div className="absolute top-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm"></div>
-          <div className="absolute bottom-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm"></div>
-          <div className="absolute bottom-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm"></div>
+        <div className="absolute top-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10 pointer-events-none"></div>
+        <div className="absolute top-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10 pointer-events-none"></div>
+        <div className="absolute bottom-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10 pointer-events-none"></div>
+        <div className="absolute bottom-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10 pointer-events-none"></div>
 
-          <DialogHeader className="mb-2 flex flex-col items-center border-b-0 space-y-4">
+        <div className="relative p-6 sm:p-8 overflow-y-auto flex-1 arcade-scrollbar flex flex-col">
+          <DialogHeader className="mb-4 flex flex-col items-center border-b-0 space-y-4">
             <div 
               className="border-2 border-black px-6 py-0 text-center" 
               style={{ 
@@ -46,11 +44,11 @@ export function MissionModal({ open, theme, themeId, onThemeChange, difficulty, 
                 backgroundColor: toHex(theme.palette.bg)
               }}
             >
-              <DialogTitle id="mission-title" className="text-lg font-bold uppercase tracking-wider" style={{ color: toHex(theme.palette.accent) }}>
+              <DialogTitle className="text-lg font-bold uppercase tracking-wider" style={{ color: toHex(theme.palette.accent) }}>
                 ◆ MISIÓN: {theme.name.toUpperCase()} ◆
               </DialogTitle>
             </div>
-            <DialogDescription id="mission-desc" className="text-sm leading-relaxed text-center font-medium font-mono" style={{ color: toHex(theme.palette.pipeActive) }}>
+            <DialogDescription className="text-sm leading-relaxed text-center font-medium font-mono" style={{ color: toHex(theme.palette.pipeActive) }}>
               {theme.mission}
             </DialogDescription>
           </DialogHeader>
@@ -72,12 +70,12 @@ export function MissionModal({ open, theme, themeId, onThemeChange, difficulty, 
               </p>
             </div>
             
-            <p className=" pt-2 border-t border-dashed border-cyan-700/100 font-mono text-base" style={{ color: toHex(theme.palette.pipeActive) }}>
+            <p className=" pt-2 border-t border-dashed border-cyan-700 font-mono text-base" style={{ color: toHex(theme.palette.pipeActive) }}>
               Usa <span className="inline-block bg-black px-2 py-0.5 rounded text-white text-xs">▲▼◀▶</span> para moverte, <span className="inline-block bg-black px-2 py-0.5 rounded text-white text-xs font-sans font-bold tracking-wider">SPACE</span> o <span className="inline-block bg-black px-2 py-0.5 rounded text-white text-xs font-sans font-bold tracking-wider">ENTER</span> para rotar. También puedes hacer clic.
             </p>
           </div>
 
-          <div className="flex flex-col gap-6 py-2 px-4 border-t-1 border-b-2 border-black bg-black/20 pb-2 pt-2 relative" style={{ boxShadow: "inset 0 4px 6px -4px rgba(0,0,0,0.5), inset 0 -4px 6px -4px rgba(0,0,0,0.5)" }}>
+          <div className="flex flex-col gap-6 py-2 px-4 border-b-2 border-black bg-black/20 pb-2 pt-2 relative" style={{ boxShadow: "inset 0 4px 6px -4px rgba(0,0,0,0.5), inset 0 -4px 6px -4px rgba(0,0,0,0.5)" }}>
             
             <div>
               <h3 className="mb-2 text-xs font-bold tracking-widest uppercase" style={{ color: toHex(theme.palette.accent) }}>» ELIGE TU TEMA</h3>

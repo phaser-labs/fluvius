@@ -36,10 +36,13 @@
 
   border-color: transparent;
   background-color: transparent;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 @media (min-width: 1024px) {
   .contentContainer {
     flex-direction: row;
+    overflow-y: hidden;
   }
 }
 
@@ -184,5 +187,6 @@
   display: flex;
   flex: 1 1 0%;
   overflow: hidden;
-  height: 100%;
+  height: auto;
+  min-height: 400px;
 }

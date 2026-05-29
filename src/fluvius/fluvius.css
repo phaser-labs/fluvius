@@ -64,7 +64,30 @@
   }
   body {
     @apply bg-background text-foreground;
-  }
+}
+}
+
+.arcade-scrollbar::-webkit-scrollbar {
+  width: 16px;
+}
+.arcade-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.4);
+  border-left: 2px solid #000;
+}
+.arcade-scrollbar::-webkit-scrollbar-thumb {
+  background: #aaa;
+  border: 2px solid #000;
+}
+.arcade-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #ccc;
+}
+.arcade-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #aaa rgba(0,0,0,0.4);
+}
+
+.sticky-screws {
+  position: fixed !important;
 }
 
 .finish-container {

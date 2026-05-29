@@ -175,22 +175,44 @@ export class PuzzleScene extends Phaser.Scene {
     const w = this.scale.width;
     const h = this.scale.height;
 
+    const toHexStr = (n: number) => '#' + n.toString(16).padStart(6, '0');
+    const accentHex = toHexStr(this.theme.palette.accent);
+    const bgHex = toHexStr(this.theme.palette.bg);
+    const pipeHex = toHexStr(this.theme.palette.pipeActive);
+
     const htmlString = `
-      <div class="finish-container theme-${this.theme.id}-font">
-        ¡Completado!
+      <div class="theme-${this.theme.id}-font" style="
+        background-color: ${bgHex}; 
+        border: 4px solid #000; 
+        padding: 20px 30px; 
+        box-shadow: inset 4px 4px 0px rgba(255,255,255,0.4), 8px 8px 0px rgba(0,0,0,0.8); 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        gap: 12px;
+        text-align: center;
+        width: max-content;
+      ">
+        <div style="font-size: 28px; color: ${accentHex}; text-shadow: 2px 2px 0px #000; text-transform: uppercase; letter-spacing: 2px;">
+          ◆ ¡COMPLETADO! ◆
+        </div>
+        <div style="font-size: 14px; color: ${pipeHex}; text-transform: uppercase; letter-spacing: 1px; font-family: monospace; font-weight: bold;">
+          Circuito Estabilizado
+        </div>
       </div>
     `;
 
-    const text = this.add.dom(w / 2, h / 2).createFromHTML(htmlString).setOrigin(0.5).setDepth(20).setAlpha(0);
+    const text = this.add.dom(w / 2, h / 2).createFromHTML(htmlString).setOrigin(0.5).setDepth(20).setAlpha(0).setScale(0.5);
 
     this.winEffects.push(text);
 
     this.tweens.add({
       targets: text,
       alpha: 1,
-      y: h / 2 - 50,
-      duration: 1000,
-      ease: "Power2"
+      scale: 1,
+      y: h / 2,
+      duration: 800,
+      ease: "Back.out"
     });
 
     const colors = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0xff00ff, 0x00ffff];
