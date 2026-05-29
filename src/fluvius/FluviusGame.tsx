@@ -17,6 +17,8 @@ const DIFFICULTY_SIZE: Record<Difficulty, { rows: number; cols: number }> = {
   dificil: { rows: 8, cols: 8 },
 };
 
+const toHex = (n: number) => '#' + n.toString(16).padStart(6, '0');
+
 export default function FluviusGame() {
   const [mounted, setMounted] = useState(false);
   const [themeId, setThemeId] = useState<ThemeId>("aqueduct");
@@ -111,68 +113,89 @@ export default function FluviusGame() {
     <div className={styles.gameContainer_Puzzle}>
       <a
         href="#main-board"
-        className={`${styles.srOnly} ${styles.skipLink}`}
+        className="fixed bottom-4 right-4 z-50 bg-black/50 hover:bg-black text-white p-2 rounded-full opacity-0 focus:opacity-100 transition-opacity"
+        aria-label="Saltar al tablero"
       >
-        Saltar al tablero
+        <ArrowDown className="h-5 w-5" />
       </a>
 
       <main className={styles.mainLayout}>
-        <header className={styles.header}>
-          <div className={styles.headerContainer}>
-            <h1 className={styles.title}>Fluvius</h1>
-            <p className={styles.subtitle}>
-       
-            </p>
-          </div>
-        </header>
+        <div 
+          className={`${styles.contentContainer} border-4 border-black !rounded-none relative overflow-hidden`}
+          style={{
+            backgroundColor: toHex(theme.palette.bg),
+            backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px)`,
+            backgroundSize: '100% 4px',
+            boxShadow: `inset 0 0 0 2px rgba(255,255,255,0.1), 0 10px 15px -3px rgba(0,0,0,0.5)`,
+          }}
+        >
+          <div className="absolute top-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
+          <div className="absolute top-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
+          <div className="absolute bottom-2 left-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
+          <div className="absolute bottom-2 right-2 w-3 h-3 rounded-full border-2 border-black bg-gray-400 shadow-sm z-10"></div>
 
-        <div className={styles.contentContainer}>
-          <aside className={styles.aside}>
-            <div className={styles.asideCard}>
-              <div>
-                <h2 className={styles.sectionTitle}>
-                  Instrucciones
+          <aside className={styles.aside} style={{ zIndex: 1 }}>
+            <div 
+              className={styles.asideCard}
+              style={{
+                backgroundColor: 'transparent',
+                borderColor: 'transparent',
+                boxShadow: 'none',
+                paddingTop: '2rem'
+              }}
+            >
+              <div className="border-2 border-black py-1 px-4 text-center mb-2 mx-auto max-w-[200px]" style={{ backgroundColor: toHex(theme.palette.bg), boxShadow: `inset 0 0 0 2px ${toHex(theme.palette.accent)}` }}>
+                <h2 className="text-sm font-bold tracking-widest uppercase" style={{ color: toHex(theme.palette.accent) }}>
+                  ◆ INSTRUCCIONES ◆
                 </h2>
-
-                <p className={styles.missionText}>{theme.mission}</p>
               </div>
 
-              <div className="flex flex-col gap-2 w-full mt-4">
-                
-                <Button variant="default" className={styles.fullWidthButton} onClick={startNewGame}>
-                  Nueva partida
-                </Button>
+              <div className="relative border-2 border-black p-4 mt-2" style={{ backgroundColor: toHex(theme.palette.grid), boxShadow: "inset 2px 2px 10px rgba(0,0,0,0.5)" }}>
+                 <p className="font-mono text-sm leading-relaxed" style={{ color: toHex(theme.palette.pipeActive) }}>{theme.mission}</p>
               </div>
 
-              <div className="mt-8 flex flex-col items-center gap-2">
-                <Button 
-                  variant="ghost" 
-                  className="flex items-center gap-2 text-sm font-semibold mb-2"
-                  onClick={() => setShowControls(!showControls)}
+              <div className="flex flex-col gap-2 w-full mt-6">
+                <button 
+                  onClick={startNewGame} 
+                  className="border-2 border-black px-4 py-2 text-black font-bold uppercase hover:brightness-110 active:translate-y-px transition-all"
+                  style={{ 
+                    backgroundColor: toHex(theme.palette.accent),
+                    boxShadow: "inset 1px 1px 0px rgba(255,255,255,0.5), 2px 2px 0px rgba(0,0,0,0.8)"
+                  }}
                 >
-                  Controles
+                  NUEVA PARTIDA
+                </button>
+              </div>
+
+              <div className="mt-8 flex flex-col items-center gap-2 border-t-2 border-black bg-black/20 pt-4 pb-4 -mx-4 px-4 relative" style={{ boxShadow: "inset 0 4px 6px -4px rgba(0,0,0,0.5)"}}>
+                <button 
+                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest hover:brightness-125 transition-all"
+                  onClick={() => setShowControls(!showControls)}
+                  style={{ color: toHex(theme.palette.accent) }}
+                >
+                  » CONTROLES
                   {showControls ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                </Button>
+                </button>
                 {showControls && (
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-2 mt-2">
                     <div />
-                    <Button variant="secondary" size="icon" onClick={() => gameRef.current?.move(-1, 0)} aria-label="Arriba">
-                      <ArrowUp className="h-5 w-5" />
-                    </Button>
+                    <button className="border-2 border-black p-2 flex justify-center items-center active:translate-y-px" style={{ backgroundColor: toHex(theme.palette.grid), boxShadow: "inset 1px 1px 0px rgba(255,255,255,0.2)" }} onClick={() => gameRef.current?.move(-1, 0)} aria-label="Arriba">
+                      <ArrowUp className="h-5 w-5 text-white" />
+                    </button>
                     <div />
-                    <Button variant="secondary" size="icon" onClick={() => gameRef.current?.move(0, -1)} aria-label="Izquierda">
-                      <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                    <Button variant="default" size="icon" onClick={() => gameRef.current?.rotate()} aria-label="Rotar">
-                      <RotateCw className="h-5 w-5" />
-                    </Button>
-                    <Button variant="secondary" size="icon" onClick={() => gameRef.current?.move(0, 1)} aria-label="Derecha">
-                      <ArrowRight className="h-5 w-5" />
-                    </Button>
+                    <button className="border-2 border-black p-2 flex justify-center items-center active:translate-y-px" style={{ backgroundColor: toHex(theme.palette.grid), boxShadow: "inset 1px 1px 0px rgba(255,255,255,0.2)" }} onClick={() => gameRef.current?.move(0, -1)} aria-label="Izquierda">
+                      <ArrowLeft className="h-5 w-5 text-white" />
+                    </button>
+                    <button className="border-2 border-black p-2 flex justify-center items-center active:translate-y-px" style={{ backgroundColor: toHex(theme.palette.pipeActive), boxShadow: "inset 1px 1px 0px rgba(255,255,255,0.5)" }} onClick={() => gameRef.current?.rotate()} aria-label="Rotar">
+                      <RotateCw className="h-5 w-5 text-black" />
+                    </button>
+                    <button className="border-2 border-black p-2 flex justify-center items-center active:translate-y-px" style={{ backgroundColor: toHex(theme.palette.grid), boxShadow: "inset 1px 1px 0px rgba(255,255,255,0.2)" }} onClick={() => gameRef.current?.move(0, 1)} aria-label="Derecha">
+                      <ArrowRight className="h-5 w-5 text-white" />
+                    </button>
                     <div />
-                    <Button variant="secondary" size="icon" onClick={() => gameRef.current?.move(1, 0)} aria-label="Abajo">
-                      <ArrowDown className="h-5 w-5" />
-                    </Button>
+                    <button className="border-2 border-black p-2 flex justify-center items-center active:translate-y-px" style={{ backgroundColor: toHex(theme.palette.grid), boxShadow: "inset 1px 1px 0px rgba(255,255,255,0.2)" }} onClick={() => gameRef.current?.move(1, 0)} aria-label="Abajo">
+                      <ArrowDown className="h-5 w-5 text-white" />
+                    </button>
                     <div />
                   </div>
                 )}

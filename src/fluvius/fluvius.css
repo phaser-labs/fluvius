@@ -81,3 +81,33 @@
   text-align: center;
   white-space: nowrap;
 }
+
+@font-face {
+  font-family: "Acueducto";
+  src: url("/assets/game-fluvius/fonts/acueducto.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Raices";
+  src: url("/assets/game-fluvius/fonts/raices.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Ciber";
+  src: url("/assets/game-fluvius/fonts/ciber.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Zapatero";
+  src: url("/assets/game-fluvius/fonts/zapatero.ttf") format("truetype");
+}
+
+.theme-aqueduct-font {
+  font-family: "Acueducto", ui-sans-serif, system-ui, sans-serif;
+}
+.theme-roots-font {
+  font-family: "Raices", ui-sans-serif, system-ui, sans-serif;
+}
+.theme-cyber-font {
+  font-family: "Ciber", ui-sans-serif, system-ui, sans-serif;
+}
+.theme-shoelace-font {
+  font-family: "Zapatero", ui-sans-serif, system-ui, sans-serif;
+}

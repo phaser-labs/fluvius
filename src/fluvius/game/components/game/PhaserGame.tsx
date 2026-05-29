@@ -51,8 +51,8 @@ export const PhaserGame = forwardRef<PhaserGameHandle, Props>(function PhaserGam
         },
         scale: {
           mode: Phaser.Scale.RESIZE,
-          width: "80%",
-          height: "75%",
+          width: "90%",
+          height: "90%",
         },
         scene,
         input: { keyboard: false },

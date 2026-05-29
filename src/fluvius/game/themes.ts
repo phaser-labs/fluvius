@@ -21,7 +21,7 @@ export interface GameTheme {
 export const THEMES: Record<ThemeId, GameTheme> = {
   aqueduct: {
     id: "aqueduct",
-    name: "Acueducto romano",
+    name: "Acueducto",
     mission:
       "Conecta la fuente con el potenciador, girando los tramos de acueducto para llevar el agua a su destino.",
     sourceLabel: "Fuente",

@@ -57,13 +57,13 @@ export class PuzzleScene extends Phaser.Scene {
     this.anims.create({
       key: "finish-fill",
       frames: this.anims.generateFrameNumbers("tub-finish", { start: 0, end: 4 }),
-      frameRate: 15, // velocidad de la animación 15 es 
+      frameRate: 15,
       repeat: 0, 
     });
 
     this.cameras.main.setBackgroundColor(this.theme.palette.bg);
     this.graphics = this.add.graphics();
-    this.graphics.setDepth(10); // Aseguramos que la selección se dibuje siempre encima de todo
+    this.graphics.setDepth(10); 
     
     this.computeLayout();
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.handlePointer(p));
@@ -176,7 +176,7 @@ export class PuzzleScene extends Phaser.Scene {
     const h = this.scale.height;
 
     const htmlString = `
-      <div class="finish-container">
+      <div class="finish-container theme-${this.theme.id}-font">
         ¡Completado!
       </div>
     `;
